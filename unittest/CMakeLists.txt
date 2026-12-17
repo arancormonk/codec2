@@ -33,6 +33,9 @@ add_definitions(-D__UNITTEST__)
 add_executable(tnewamp1 tnewamp1.c ../src/quantise.c ../src/newamp1.c ../src/mbest.c ../src/kiss_fft.c ../src/sine.c ../src/nlp.c ../src/dump.c ../src/octave.c ${CODEBOOKS})
 target_link_libraries(tnewamp1 codec2)
 
+add_executable(tsynth tsynth.c)
+target_link_libraries(tsynth codec2 m)
+
 add_executable(compare_ints compare_ints.c)
 add_executable(compare_floats compare_floats.c)
 add_executable(tvq_mbest tvq_mbest.c)

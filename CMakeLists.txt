@@ -1164,6 +1164,11 @@ endif(NOT APPLE)
              )
              set_tests_properties(test_codec2_mode_dot_c2 PROPERTIES PASS_REGULAR_EXPRESSION "mode 8")
 
+     # sinusoidal synthesiser: contrived models give smooth sinusoids, no
+     # amplitude ripple or phase jumps at frame boundaries
+     add_test(NAME test_synthesis
+             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tsynth")
+
      add_test(NAME test_codec2_mode_3200
              COMMAND sh -c "./c2enc 3200 ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw - | ./c2dec 3200 - - | sox -t .s16 -r 8000 - hts1a_3200.wav"
              WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/src
