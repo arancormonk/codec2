@@ -619,6 +619,9 @@ endif()
                             ./ch - - --No -22 |
                             ./ofdm_demod --mode 700E --ldpc --testframes -v 2 > /dev/null")
 
+    # ldpc_decode_frame() writes exactly ldpc_decode_frame_size() bytes in every mode
+    add_test(NAME test_ldpc_decode_frame COMMAND tldpc_frame)
+
     # 2020B AWGN test 
     add_test(NAME test_OFDM_modem_2020B_AWGN
              COMMAND sh -c "cd ${CMAKE_CURRENT_BINARY_DIR}/src;

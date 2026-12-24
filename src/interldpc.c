@@ -155,6 +155,15 @@ void qpsk_modulate_frame(COMP tx_symbols[], int codeword[], int n) {
   }
 }
 
+/* Number of bytes ldpc_decode_frame() writes to out_char[]. The decoder writes
+   the full codeword, which is longer than what is transmitted for shortened
+   codes. With unequal protection (2020B) the payload is the longer one. */
+int ldpc_decode_frame_size(const struct LDPC *ldpc) {
+  if (ldpc->data_bits_per_frame > ldpc->ldpc_coded_bits_per_frame)
+    return ldpc->data_bits_per_frame;
+  return ldpc->ldpc_coded_bits_per_frame;
+}
+
 /* run LDPC decoder, taking into account the FEC protection scheme */
 void ldpc_decode_frame(struct LDPC *ldpc, int *parityCheckCount, int *iter,
                        uint8_t out_char[], float llr[]) {

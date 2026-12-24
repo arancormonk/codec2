@@ -306,8 +306,7 @@ int freedv_comprx_2020(struct freedv *f, COMP demod_in[]) {
 
     float *llr =
         (float *)MALLOC(sizeof(float) * coded_bits_per_frame);
-    uint8_t *out_char =
-        (uint8_t *)MALLOC(coded_bits_per_frame);
+    uint8_t *out_char = (uint8_t *)MALLOC(ldpc_decode_frame_size(ldpc));
     assert(llr != NULL);
     assert(out_char != NULL);
 

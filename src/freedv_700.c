@@ -532,7 +532,7 @@ int freedv_comp_short_rx_ofdm(struct freedv *f, void *demod_in_8kHz,
       float *llr =
           (float *)MALLOC(sizeof(float) * Npayloadbitsperpacket);
       uint8_t *decoded_codeword =
-          (uint8_t *)MALLOC(ldpc->ldpc_coded_bits_per_frame);
+          (uint8_t *)MALLOC(ldpc_decode_frame_size(ldpc));
       assert(llr != NULL);
       assert(decoded_codeword != NULL);
       symbols_to_llrs(llr, payload_syms_de, payload_amps_de, EsNo,

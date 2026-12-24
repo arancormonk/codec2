@@ -490,7 +490,7 @@ int main(int argc, char *argv[]) {
                                 Npayloadsymsperpacket);
 
           float llr[Npayloadbitsperpacket];
-          uint8_t out_char[ldpc.ldpc_coded_bits_per_frame];
+          uint8_t out_char[ldpc_decode_frame_size(&ldpc)];
 
           if (testframes == true) {
             Nerrs_raw =
