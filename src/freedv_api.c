@@ -562,8 +562,7 @@ int freedv_rawdatapreamblecomptx(struct freedv *f, COMP mod_out[]) {
 
 int freedv_rawdatapreambletx(struct freedv *f, short mod_out[]) {
   assert(f != NULL);
-  COMP *mod_out_comp =
-      (COMP *)MALLOC(sizeof(COMP) * f->n_nat_modem_samples);
+  COMP *mod_out_comp = (COMP *)MALLOC(sizeof(COMP) * f->n_nat_modem_samples);
   assert(mod_out_comp != NULL);
 
   int npreamble_samples = freedv_rawdatapreamblecomptx(f, mod_out_comp);
@@ -592,8 +591,7 @@ int freedv_rawdatapostamblecomptx(struct freedv *f, COMP mod_out[]) {
 
 int freedv_rawdatapostambletx(struct freedv *f, short mod_out[]) {
   assert(f != NULL);
-  COMP *mod_out_comp =
-      (COMP *)MALLOC(sizeof(COMP) * f->n_nat_modem_samples);
+  COMP *mod_out_comp = (COMP *)MALLOC(sizeof(COMP) * f->n_nat_modem_samples);
   assert(mod_out_comp != NULL);
 
   int npostamble_samples = freedv_rawdatapostamblecomptx(f, mod_out_comp);

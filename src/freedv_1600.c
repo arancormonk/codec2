@@ -69,8 +69,7 @@ void freedv_1600_open(struct freedv *f) {
 void freedv_comptx_fdmdv_1600(struct freedv *f, COMP mod_out[]) {
   int i, j;
   int data, codeword1, data_flag_index;
-  COMP *tx_fdm =
-      (COMP *)MALLOC(sizeof(COMP) * f->n_nat_modem_samples);
+  COMP *tx_fdm = (COMP *)MALLOC(sizeof(COMP) * f->n_nat_modem_samples);
   assert(tx_fdm != NULL);
 
   // spare bit in frame that codec defines.  Use this 1
@@ -255,9 +254,9 @@ int freedv_comprx_fdmdv_1600(struct freedv *f, COMP demod_in[]) {
               f->total_bit_errors += bit_errors;
               f->total_bits += ntest_bits;
               if (f->freedv_put_error_pattern != NULL) {
-                (*f->freedv_put_error_pattern)(
-                    f->error_pattern_callback_state, error_pattern,
-                    error_pattern_size);
+                (*f->freedv_put_error_pattern)(f->error_pattern_callback_state,
+                                               error_pattern,
+                                               error_pattern_size);
               }
             }
             f->test_frame_count++;

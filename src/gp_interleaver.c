@@ -29,11 +29,12 @@
 */
 
 #include "gp_interleaver.h"
-#include "debug_alloc.h"
 
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
+
+#include "debug_alloc.h"
 
 /*
   Choose b for Golden Prime Interleaver.  b is chosen to be the

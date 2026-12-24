@@ -289,7 +289,7 @@ void fsk_mod(struct FSK *fsk, float fsk_out[], uint8_t tx_bits[], int nbits) {
   int M = fsk->mode;
   COMP *dosc_f = (COMP *)MALLOC(sizeof(COMP) * M);
   assert(dosc_f != NULL);
-  COMP dph;       /* phase shift of current bit */
+  COMP dph; /* phase shift of current bit */
   size_t i, j, m, bit_i, sym;
 
   /* trap these parameters being set to FSK_UNUSED, then calling mod */
@@ -350,7 +350,7 @@ void fsk_mod_c(struct FSK *fsk, COMP fsk_out[], uint8_t tx_bits[], int nbits) {
   int M = fsk->mode;
   COMP *dosc_f = (COMP *)MALLOC(sizeof(COMP) * M);
   assert(dosc_f != NULL);
-  COMP dph;       /* phase shift of current bit */
+  COMP dph; /* phase shift of current bit */
   size_t i, j, bit_i, sym;
   int m;
 
@@ -641,7 +641,7 @@ void fsk_demod_core(struct FSK *fsk, uint8_t rx_bits[], float rx_filt[],
 
   COMP *t = (COMP *)MALLOC(sizeof(COMP) * M);
   assert(t != NULL);
-  COMP t_c;  /* another complex temp */
+  COMP t_c; /* another complex temp */
   COMP *phi_c = fsk->phi_c;
   COMP *f_dc = fsk->f_dc;
   COMP phi_ft;
@@ -694,8 +694,7 @@ void fsk_demod_core(struct FSK *fsk, uint8_t rx_bits[], float rx_filt[],
 
   /* integrate over symbol period at a variety of offsets */
   int fint_stride = (nsym + 1) * P;
-  COMP *f_int =
-      (COMP *)MALLOC(sizeof(COMP) * (size_t)M * fint_stride);
+  COMP *f_int = (COMP *)MALLOC(sizeof(COMP) * (size_t)M * fint_stride);
   assert(f_int != NULL);
   for (i = 0; i < (size_t)fint_stride; i++) {
     int st = i * Ts / P;
@@ -711,8 +710,7 @@ void fsk_demod_core(struct FSK *fsk, uint8_t rx_bits[], float rx_filt[],
 #ifdef MODEMPROBE_ENABLE
   for (m = 0; m < M; m++) {
     snprintf(mp_name_tmp, NMP_NAME, "t_f%zd_int", m + 1);
-    modem_probe_samp_c(mp_name_tmp, &f_int[m * fint_stride],
-                       fint_stride);
+    modem_probe_samp_c(mp_name_tmp, &f_int[m * fint_stride], fint_stride);
   }
 #endif
 
@@ -730,10 +728,9 @@ void fsk_demod_core(struct FSK *fsk, uint8_t rx_bits[], float rx_filt[],
     /* Get abs^2 of fx_int[i], and add 'em */
     ft1 = 0;
     for (m = 0; m < M; m++) {
-      ft1 += (f_int[m * fint_stride + i].real *
-              f_int[m * fint_stride + i].real) +
-             (f_int[m * fint_stride + i].imag *
-              f_int[m * fint_stride + i].imag);
+      ft1 +=
+          (f_int[m * fint_stride + i].real * f_int[m * fint_stride + i].real) +
+          (f_int[m * fint_stride + i].imag * f_int[m * fint_stride + i].imag);
     }
 
     /* Down shift and accumulate magic line */
@@ -801,11 +798,9 @@ void fsk_demod_core(struct FSK *fsk, uint8_t rx_bits[], float rx_filt[],
     /* resample at ideal sampling instant */
     int st = (i + 1) * P;
     for (m = 0; m < M; m++) {
-      t[m] = fcmult(1 - fract,
-                    f_int[m * fint_stride + st + low_sample]);
-      t[m] = cadd(
-          t[m],
-          fcmult(fract, f_int[m * fint_stride + st + high_sample]));
+      t[m] = fcmult(1 - fract, f_int[m * fint_stride + st + low_sample]);
+      t[m] =
+          cadd(t[m], fcmult(fract, f_int[m * fint_stride + st + high_sample]));
       /* Figure mag^2 of each resampled fx_int */
       tmax[m] = (t[m].real * t[m].real) + (t[m].imag * t[m].imag);
     }

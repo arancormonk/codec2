@@ -33,10 +33,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "debug_alloc.h"
-
 #include "comp.h"
 #include "comp_prim.h"
+#include "debug_alloc.h"
 #include "defines.h"
 #include "kiss_fft.h"
 #include "sine.h"

@@ -109,8 +109,8 @@ void freedv_comptx_700c(struct freedv *f, COMP mod_out[]) {
   }
   for (i = 0; i < f->n_nat_modem_samples; i++)
     mod_out[i] = fcmult(gain * COHPSK_SCALE, tx_fdm[i]);
-  i = quisk_cfInterpDecim(mod_out, f->n_nat_modem_samples, f->ptFilter7500to8000,
-                          16, 15);
+  i = quisk_cfInterpDecim(mod_out, f->n_nat_modem_samples,
+                          f->ptFilter7500to8000, 16, 15);
 }
 
 // open function for OFDM voice modes
@@ -291,11 +291,9 @@ void freedv_comptx_ofdm(struct freedv *f, COMP mod_out[]) {
 
   /* optionally replace payload bits with test frames known to rx */
   if (f->test_frames) {
-    uint8_t *payload_data_bits =
-        (uint8_t *)MALLOC(f->bits_per_modem_frame);
+    uint8_t *payload_data_bits = (uint8_t *)MALLOC(f->bits_per_modem_frame);
     assert(payload_data_bits != NULL);
-    ofdm_generate_payload_data_bits(payload_data_bits,
-                                    f->bits_per_modem_frame);
+    ofdm_generate_payload_data_bits(payload_data_bits, f->bits_per_modem_frame);
 
     for (i = 0; i < f->bits_per_modem_frame; i++) {
       f->tx_payload_bits[i] = payload_data_bits[i];
@@ -452,10 +450,8 @@ int freedv_comp_short_rx_ofdm(struct freedv *f, void *demod_in_8kHz,
     txt_bits = (short *)MALLOC(sizeof(short) * f->ofdm_ntxtbits);
     assert(txt_bits != NULL);
   }
-  COMP *payload_syms =
-      (COMP *)MALLOC(sizeof(COMP) * Npayloadsymsperpacket);
-  float *payload_amps =
-      (float *)MALLOC(sizeof(float) * Npayloadsymsperpacket);
+  COMP *payload_syms = (COMP *)MALLOC(sizeof(COMP) * Npayloadsymsperpacket);
+  float *payload_amps = (float *)MALLOC(sizeof(float) * Npayloadsymsperpacket);
   assert(payload_syms != NULL);
   assert(payload_amps != NULL);
 
@@ -529,8 +525,7 @@ int freedv_comp_short_rx_ofdm(struct freedv *f, void *demod_in_8kHz,
       gp_deinterleave_float(payload_amps_de, payload_amps,
                             Npayloadsymsperpacket);
 
-      float *llr =
-          (float *)MALLOC(sizeof(float) * Npayloadbitsperpacket);
+      float *llr = (float *)MALLOC(sizeof(float) * Npayloadbitsperpacket);
       uint8_t *decoded_codeword =
           (uint8_t *)MALLOC(ldpc_decode_frame_size(ldpc));
       assert(llr != NULL);
@@ -564,11 +559,9 @@ int freedv_comp_short_rx_ofdm(struct freedv *f, void *demod_in_8kHz,
         f->total_bits += Npayloadbitsperpacket;
 
         /* coded errors from decoded bits */
-        uint8_t *payload_data_bits =
-            (uint8_t *)MALLOC(Ndatabitsperpacket);
+        uint8_t *payload_data_bits = (uint8_t *)MALLOC(Ndatabitsperpacket);
         assert(payload_data_bits != NULL);
-        ofdm_generate_payload_data_bits(payload_data_bits,
-                                        Ndatabitsperpacket);
+        ofdm_generate_payload_data_bits(payload_data_bits, Ndatabitsperpacket);
         if (strlen(ofdm->data_mode)) {
           uint16_t tx_crc16 =
               freedv_crc16_unpacked(payload_data_bits, Ndatabitsperpacket - 16);

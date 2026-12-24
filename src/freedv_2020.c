@@ -193,11 +193,9 @@ void freedv_comptx_2020(struct freedv *f, COMP mod_out[]) {
   /* optionally replace codec payload bits with test frames known to rx */
 
   if (f->test_frames) {
-    uint8_t *payload_data_bits =
-        (uint8_t *)MALLOC(data_bits_per_frame);
+    uint8_t *payload_data_bits = (uint8_t *)MALLOC(data_bits_per_frame);
     assert(payload_data_bits != NULL);
-    ofdm_generate_payload_data_bits(payload_data_bits,
-                                    data_bits_per_frame);
+    ofdm_generate_payload_data_bits(payload_data_bits, data_bits_per_frame);
 
     for (i = 0; i < data_bits_per_frame; i++) {
       tx_bits[i] = payload_data_bits[i];
@@ -225,18 +223,15 @@ int freedv_comprx_2020(struct freedv *f, COMP demod_in[]) {
   int coded_syms_per_frame = ldpc->coded_bits_per_frame / ofdm->bps;
   COMP *codeword_symbols = f->codeword_symbols;
   float *codeword_amps = f->codeword_amps;
-  int *rx_bits =
-      (int *)MALLOC(sizeof(int) * f->ofdm_bitsperframe);
+  int *rx_bits = (int *)MALLOC(sizeof(int) * f->ofdm_bitsperframe);
   assert(rx_bits != NULL);
   short *txt_bits = NULL;
   if (f->ofdm_ntxtbits > 0) {
     txt_bits = (short *)MALLOC(sizeof(short) * f->ofdm_ntxtbits);
     assert(txt_bits != NULL);
   }
-  COMP *payload_syms =
-      (COMP *)MALLOC(sizeof(COMP) * coded_syms_per_frame);
-  float *payload_amps =
-      (float *)MALLOC(sizeof(float) * coded_syms_per_frame);
+  COMP *payload_syms = (COMP *)MALLOC(sizeof(COMP) * coded_syms_per_frame);
+  float *payload_amps = (float *)MALLOC(sizeof(float) * coded_syms_per_frame);
   assert(payload_syms != NULL);
   assert(payload_amps != NULL);
 
@@ -304,8 +299,7 @@ int freedv_comprx_2020(struct freedv *f, COMP demod_in[]) {
     gp_deinterleave_float(codeword_amps_de, codeword_amps,
                           coded_syms_per_frame);
 
-    float *llr =
-        (float *)MALLOC(sizeof(float) * coded_bits_per_frame);
+    float *llr = (float *)MALLOC(sizeof(float) * coded_bits_per_frame);
     uint8_t *out_char = (uint8_t *)MALLOC(ldpc_decode_frame_size(ldpc));
     assert(llr != NULL);
     assert(out_char != NULL);
@@ -324,11 +318,9 @@ int freedv_comprx_2020(struct freedv *f, COMP demod_in[]) {
       rx_status |= FREEDV_RX_BIT_ERRORS;
 
     if (f->test_frames) {
-      uint8_t *payload_data_bits =
-          (uint8_t *)MALLOC(data_bits_per_frame);
+      uint8_t *payload_data_bits = (uint8_t *)MALLOC(data_bits_per_frame);
       assert(payload_data_bits != NULL);
-      ofdm_generate_payload_data_bits(payload_data_bits,
-                                      data_bits_per_frame);
+      ofdm_generate_payload_data_bits(payload_data_bits, data_bits_per_frame);
       count_errors_protection_mode(ldpc->protection_mode, &Nerrs_coded, &Ncoded,
                                    payload_data_bits, out_char,
                                    data_bits_per_frame);

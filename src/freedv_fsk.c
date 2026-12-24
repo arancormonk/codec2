@@ -591,8 +591,7 @@ int freedv_rx_fsk_ldpc_data(struct freedv *f, COMP demod_in[]) {
         ofdm_generate_payload_data_bits(tx_frame + sizeof(fsk_ldpc_uw),
                                         f->bits_per_modem_frame);
         int bytes_per_modem_frame = f->bits_per_modem_frame / 8;
-        uint8_t *tx_bytes =
-            (uint8_t *)MALLOC(bytes_per_modem_frame);
+        uint8_t *tx_bytes = (uint8_t *)MALLOC(bytes_per_modem_frame);
         assert(tx_bytes != NULL);
         freedv_pack(tx_bytes, tx_frame + sizeof(fsk_ldpc_uw),
                     f->bits_per_modem_frame);
@@ -721,8 +720,7 @@ int freedv_floatrx(struct freedv *f, short speech_out[], float demod_in[]) {
 
   assert(nin <= f->n_max_modem_samples);
 
-  COMP *rx_fdm =
-      (COMP *)MALLOC(sizeof(COMP) * f->n_max_modem_samples);
+  COMP *rx_fdm = (COMP *)MALLOC(sizeof(COMP) * f->n_max_modem_samples);
   assert(rx_fdm != NULL);
   for (i = 0; i < nin; i++) {
     rx_fdm[i].real = demod_in[i];

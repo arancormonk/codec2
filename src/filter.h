@@ -20,15 +20,15 @@
 
 #include "comp.h"
 
-struct quisk_cfFilter {     // Structure to hold the static data for FIR filters
-  float *dCoefs;            // real filter coefficients
-  COMP *cpxCoefs;           // complex filter coefficients
-  int nBuf;                 // dimension of cBuf
-  int nTaps;                // dimension of dSamples, cSamples, dCoefs
-  int decim_index;          // index of next sample for decimation
-  COMP *cSamples;           // storage for old samples
-  COMP *ptcSamp;            // next available position in cSamples
-  COMP *cBuf;               // auxiliary buffer for interpolation
+struct quisk_cfFilter {  // Structure to hold the static data for FIR filters
+  float *dCoefs;         // real filter coefficients
+  COMP *cpxCoefs;        // complex filter coefficients
+  int nBuf;              // dimension of cBuf
+  int nTaps;             // dimension of dSamples, cSamples, dCoefs
+  int decim_index;       // index of next sample for decimation
+  COMP *cSamples;        // storage for old samples
+  COMP *ptcSamp;         // next available position in cSamples
+  COMP *cBuf;            // auxiliary buffer for interpolation
 };
 
 extern int quisk_cfInterpDecim(COMP *, int, struct quisk_cfFilter *, int, int);

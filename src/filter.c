@@ -115,8 +115,7 @@ int quisk_cfInterpDecim(COMP *cSamples, int count,
 
     if (filter->cBuf) FREE(filter->cBuf);
 
-    filter->cBuf =
-        (COMP *)MALLOC(filter->nBuf * sizeof(COMP));
+    filter->cBuf = (COMP *)MALLOC(filter->nBuf * sizeof(COMP));
   }
 
   memcpy(filter->cBuf, cSamples, count * sizeof(COMP));
@@ -235,8 +234,7 @@ void quisk_cfTune(struct quisk_cfFilter *filter, float freq) {
   int i;
 
   if (!filter->cpxCoefs)
-    filter->cpxCoefs =
-        (COMP *)MALLOC(filter->nTaps * sizeof(COMP));
+    filter->cpxCoefs = (COMP *)MALLOC(filter->nTaps * sizeof(COMP));
 
   tune = 2.0 * M_PI * freq;
   D = (filter->nTaps - 1.0) / 2.0;

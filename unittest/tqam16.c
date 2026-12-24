@@ -26,8 +26,7 @@ int main(void) {
       fprintf(stderr, "%f %f\nrx_bits: ", (double)symbol.real,
               (double)symbol.imag);
       for (int i = 0; i < 4; i++) fprintf(stderr, "%d ", rx_bits[i]);
-      fprintf(stderr, "%f %f\n", (double)symbol.real,
-              (double)symbol.imag);
+      fprintf(stderr, "%f %f\n", (double)symbol.real, (double)symbol.imag);
       return 1;
     }
   }

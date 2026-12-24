@@ -58,8 +58,7 @@ static void deallocate_rx_bpf(struct OFDM *);
 static void dft(struct OFDM *, COMP *, COMP *);
 static void idft(struct OFDM *, COMP *, COMP *);
 static COMP vector_sum(COMP *, int);
-static int est_timing(struct OFDM *, COMP *, int, int, float *, int *,
-                      int);
+static int est_timing(struct OFDM *, COMP *, int, int, float *, int *, int);
 static float est_freq_offset_pilot_corr(struct OFDM *, COMP *, int, int);
 static int ofdm_sync_search_core(struct OFDM *);
 static void ofdm_demod_core(struct OFDM *, int *);
@@ -72,8 +71,8 @@ static void ofdm_demod_core(struct OFDM *, int *);
 /*
  * QPSK Quadrant bit-pair values - Gray Coded
  */
-static const COMP qpsk[] = {{1.0f, 0.0f}, {0.0f, 1.0f}, {0.0f, -1.0f},
-                            {-1.0f, 0.0f}};
+static const COMP qpsk[] = {
+    {1.0f, 0.0f}, {0.0f, 1.0f}, {0.0f, -1.0f}, {-1.0f, 0.0f}};
 
 static const COMP qam16[] = {
     {1.0f, 1.0f},   {1.0f, 3.0f},   {3.0f, 1.0f},   {3.0f, 3.0f},
@@ -313,16 +312,14 @@ struct OFDM *ofdm_create(const struct OFDM_CONFIG *config) {
   ofdm->nrxbufmin = 3 * ofdm->samplesperframe + 3 * ofdm->samplespersymbol;
   ofdm->nrxbuf = ofdm->nrxbufhistory + ofdm->nrxbufmin;
 
-  ofdm->pilot_samples =
-      (COMP *)MALLOC(sizeof(COMP) * ofdm->samplespersymbol);
+  ofdm->pilot_samples = (COMP *)MALLOC(sizeof(COMP) * ofdm->samplespersymbol);
   assert(ofdm->pilot_samples != NULL);
 
   ofdm->rxbuf = (COMP *)MALLOC(sizeof(COMP) * ofdm->nrxbuf);
   assert(ofdm->rxbuf != NULL);
   for (int i = 0; i < ofdm->nrxbuf; i++) ofdm->rxbuf[i] = comp0();
 
-  ofdm->pilots =
-      (COMP *)MALLOC(sizeof(COMP) * (ofdm->nc + 2));
+  ofdm->pilots = (COMP *)MALLOC(sizeof(COMP) * (ofdm->nc + 2));
   assert(ofdm->pilots != NULL);
 
   /*
@@ -336,8 +333,7 @@ struct OFDM *ofdm_create(const struct OFDM_CONFIG *config) {
   /* allocate rx_sym column storage */
 
   for (i = 0; i < (ofdm->ns + 3); i++) {
-    ofdm->rx_sym[i] =
-        (COMP *)MALLOC(sizeof(COMP) * (ofdm->nc + 2));
+    ofdm->rx_sym[i] = (COMP *)MALLOC(sizeof(COMP) * (ofdm->nc + 2));
     assert(ofdm->rx_sym[i] != NULL);
   }
 
@@ -465,8 +461,7 @@ struct OFDM *ofdm_create(const struct OFDM_CONFIG *config) {
   ofdm->nuwframes =
       (int)ceilf((float)(ofdm->uw_ind_sym[nuwsyms - 1] + 1) / symsperframe);
 
-  ofdm->tx_uw_syms =
-      (COMP *)MALLOC(sizeof(COMP) * (ofdm->nuwbits / ofdm->bps));
+  ofdm->tx_uw_syms = (COMP *)MALLOC(sizeof(COMP) * (ofdm->nuwbits / ofdm->bps));
   assert(ofdm->tx_uw_syms != NULL);
 
   assert(ofdm->bps == 2);  // TODO generalise
@@ -787,9 +782,8 @@ static COMP ofdm_complex_dot_product(COMP *left, COMP *right, int numSamples) {
  * Breaks when freq offset approaches +/- symbol rate (e.g
  * +/- 25 Hz for 700D).
  */
-static int est_timing(struct OFDM *ofdm, COMP *rx, int length,
-                      int fcoarse, float *timing_mx, int *timing_valid,
-                      int step) {
+static int est_timing(struct OFDM *ofdm, COMP *rx, int length, int fcoarse,
+                      float *timing_mx, int *timing_valid, int step) {
   COMP corr_st, corr_en;
   int Ncorr = length - (ofdm->samplesperframe + ofdm->samplespersymbol);
   assert(Ncorr > 0);
@@ -913,9 +907,8 @@ static int est_timing(struct OFDM *ofdm, COMP *rx, int length,
 
   // only declare timing valid if there are enough samples in rxbuf to
   // demodulate a frame
-  *timing_valid =
-      (cabsolute(rx[timing_est]) > 0.0f) &&
-      (*timing_mx > ofdm->timing_mx_thresh);
+  *timing_valid = (cabsolute(rx[timing_est]) > 0.0f) &&
+                  (*timing_mx > ofdm->timing_mx_thresh);
 
   if (ofdm->verbose > 2) {
     fprintf(stderr, "  av_level: %f  max: %f timing_est: %d timing_valid: %d\n",
@@ -992,7 +985,8 @@ static float est_freq_offset_pilot_corr(struct OFDM *ofdm, COMP *rx,
     }
   }
 
-  ofdm->foff_metric = comp0();  // not used in this version of freq est algorithm
+  ofdm->foff_metric =
+      comp0();  // not used in this version of freq est algorithm
 
   if (ofdm->verbose > 2) {
     fprintf(stderr, "cabs_max: %f  foff_est: %f\n", (double)Cabs_max,
@@ -1300,13 +1294,12 @@ static float est_timing_and_freq(struct OFDM *ofdm, int *t_est, float *foff_est,
 
   FREE(mvec);
   return timing_mx;
-
 }
 
 /* Two stage burst mode acquisition  */
 
-static void burst_acquisition_detector(struct OFDM *ofdm, COMP *rx,
-                                       int n, COMP *known_sequence, int *ct_est,
+static void burst_acquisition_detector(struct OFDM *ofdm, COMP *rx, int n,
+                                       COMP *known_sequence, int *ct_est,
                                        float *foff_est, float *timing_mx) {
   float fmin, fmax, fstep;
   int tstep;
@@ -1786,10 +1779,8 @@ static void ofdm_demod_core(struct OFDM *ofdm, int *rx_bits) {
 
   COMP aphase_est_pilot_rect;
   int pilot_len = ofdm->nc + 2;
-  float *aphase_est_pilot =
-      (float *)MALLOC(sizeof(float) * pilot_len);
-  float *aamp_est_pilot =
-      (float *)MALLOC(sizeof(float) * pilot_len);
+  float *aphase_est_pilot = (float *)MALLOC(sizeof(float) * pilot_len);
+  float *aamp_est_pilot = (float *)MALLOC(sizeof(float) * pilot_len);
   assert(aphase_est_pilot && aamp_est_pilot);
 
   for (i = 0; i < (ofdm->nc + 2); i++) {
@@ -1817,12 +1808,12 @@ static void ofdm_demod_core(struct OFDM *ofdm, int *rx_bits) {
       aphase_est_pilot_rect = vector_sum(symbol, 3);
 
       for (k = 0, j = (i - 1); k < 3; k++, j++) {
-        symbol[k] =
-            cmult(ofdm->rx_sym[ofdm->ns + 1][j],
-                  cconj(ofdm->pilots[j])); /* next pilot conjugate */
+        symbol[k] = cmult(ofdm->rx_sym[ofdm->ns + 1][j],
+                          cconj(ofdm->pilots[j])); /* next pilot conjugate */
       }
 
-      aphase_est_pilot_rect = cadd(aphase_est_pilot_rect, vector_sum(symbol, 3));
+      aphase_est_pilot_rect =
+          cadd(aphase_est_pilot_rect, vector_sum(symbol, 3));
 
       /* use pilots in past and future */
 
@@ -1831,15 +1822,16 @@ static void ofdm_demod_core(struct OFDM *ofdm, int *rx_bits) {
                           cconj(ofdm->pilots[j])); /* previous pilot */
       }
 
-      aphase_est_pilot_rect = cadd(aphase_est_pilot_rect, vector_sum(symbol, 3));
+      aphase_est_pilot_rect =
+          cadd(aphase_est_pilot_rect, vector_sum(symbol, 3));
 
       for (k = 0, j = (i - 1); k < 3; k++, j++) {
-        symbol[k] =
-            cmult(ofdm->rx_sym[ofdm->ns + 2][j],
-                  cconj(ofdm->pilots[j])); /* future pilot */
+        symbol[k] = cmult(ofdm->rx_sym[ofdm->ns + 2][j],
+                          cconj(ofdm->pilots[j])); /* future pilot */
       }
 
-      aphase_est_pilot_rect = cadd(aphase_est_pilot_rect, vector_sum(symbol, 3));
+      aphase_est_pilot_rect =
+          cadd(aphase_est_pilot_rect, vector_sum(symbol, 3));
 
       /* amplitude is estimated over 12 pilots */
       aphase_est_pilot_rect = fcmult(1.0f / 12.0f, aphase_est_pilot_rect);
@@ -1911,8 +1903,8 @@ static void ofdm_demod_core(struct OFDM *ofdm, int *rx_bits) {
           rx_corr = cmult(ofdm->rx_sym[rr + 2][i], cmplxconj(prev_phase));
         } else {
           /* regular coherent detection */
-          rx_corr = cmult(ofdm->rx_sym[rr + 2][i],
-                          cmplxconj(aphase_est_pilot[i]));
+          rx_corr =
+              cmult(ofdm->rx_sym[rr + 2][i], cmplxconj(aphase_est_pilot[i]));
         }
       } else {
         rx_corr = ofdm->rx_sym[rr + 2][i];
@@ -2485,8 +2477,7 @@ void ofdm_assemble_qpsk_modem_packet_symbols(struct OFDM *ofdm,
  * Disassemble a received packet of symbols into UW bits and payload data
  * symbols
  */
-void ofdm_disassemble_qpsk_modem_packet(struct OFDM *ofdm,
-                                        COMP rx_syms[],
+void ofdm_disassemble_qpsk_modem_packet(struct OFDM *ofdm, COMP rx_syms[],
                                         float rx_amps[], COMP codeword_syms[],
                                         float codeword_amps[],
                                         short txt_bits[]) {

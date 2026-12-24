@@ -34,8 +34,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "gp_interleaver.h"
 #include "debug_alloc.h"
+#include "gp_interleaver.h"
 #include "mpdecode_core.h"
 #include "ofdm_internal.h"
 
@@ -93,8 +93,7 @@ void ldpc_mode_specific_setup(struct OFDM *ofdm, struct LDPC *ldpc) {
    selected FEC protection scheme */
 void ldpc_encode_frame(struct LDPC *ldpc, int codeword[],
                        unsigned char tx_bits_char[]) {
-  unsigned char *pbits =
-      (unsigned char *)MALLOC(ldpc->NumberParityBits);
+  unsigned char *pbits = (unsigned char *)MALLOC(ldpc->NumberParityBits);
   assert(pbits != NULL);
   int codec_frame;
   int i, j;
@@ -177,8 +176,7 @@ void ldpc_decode_frame(struct LDPC *ldpc, int *parityCheckCount, int *iter,
   assert(llr_full_codeword != NULL);
   int unused_data_bits =
       ldpc->ldpc_data_bits_per_frame - ldpc->data_bits_per_frame;
-  uint8_t *out_char_ldpc =
-      (uint8_t *)MALLOC(ldpc->coded_bits_per_frame);
+  uint8_t *out_char_ldpc = (uint8_t *)MALLOC(ldpc->coded_bits_per_frame);
   assert(out_char_ldpc != NULL);
   int i, j;
   int codec_frame;
@@ -254,18 +252,14 @@ int count_uncoded_errors(struct LDPC *ldpc, struct OFDM_CONFIG *config,
   int coded_syms_per_frame = ldpc->coded_bits_per_frame / config->bps;
   int coded_bits_per_frame = ldpc->coded_bits_per_frame;
   int data_bits_per_frame = ldpc->data_bits_per_frame;
-  int *rx_bits_raw =
-      (int *)MALLOC(sizeof(int) * coded_bits_per_frame);
+  int *rx_bits_raw = (int *)MALLOC(sizeof(int) * coded_bits_per_frame);
   assert(rx_bits_raw != NULL);
 
   /* generate test codeword from known payload data bits */
 
-  int *test_codeword =
-      (int *)MALLOC(sizeof(int) * coded_bits_per_frame);
-  uint16_t *r =
-      (uint16_t *)MALLOC(sizeof(uint16_t) * data_bits_per_frame);
-  uint8_t *tx_bits =
-      (uint8_t *)MALLOC(data_bits_per_frame);
+  int *test_codeword = (int *)MALLOC(sizeof(int) * coded_bits_per_frame);
+  uint16_t *r = (uint16_t *)MALLOC(sizeof(uint16_t) * data_bits_per_frame);
+  uint8_t *tx_bits = (uint8_t *)MALLOC(data_bits_per_frame);
   assert(test_codeword != NULL);
   assert(r != NULL);
   assert(tx_bits != NULL);
@@ -362,10 +356,8 @@ void ofdm_ldpc_interleave_tx(struct OFDM *ofdm, struct LDPC *ldpc,
   int Npayloadbitsperpacket = ldpc->coded_bits_per_frame;
   int Nbitsperpacket = ofdm_get_bits_per_packet(ofdm);
   int Nsymsperpacket = Nbitsperpacket / ofdm->bps;
-  int *codeword =
-      (int *)MALLOC(sizeof(int) * Npayloadbitsperpacket);
-  COMP *payload_symbols =
-      (COMP *)MALLOC(sizeof(COMP) * Npayloadsymsperpacket);
+  int *codeword = (int *)MALLOC(sizeof(int) * Npayloadbitsperpacket);
+  COMP *payload_symbols = (COMP *)MALLOC(sizeof(COMP) * Npayloadsymsperpacket);
   COMP *payload_symbols_inter =
       (COMP *)MALLOC(sizeof(COMP) * Npayloadsymsperpacket);
   COMP *tx_symbols = (COMP *)MALLOC(sizeof(COMP) * Nsymsperpacket);

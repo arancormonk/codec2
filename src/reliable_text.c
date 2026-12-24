@@ -58,7 +58,8 @@ typedef struct {
 
   char
       inbound_pending_bits[RELIABLE_TEXT_UW_LENGTH_BITS + LDPC_TOTAL_SIZE_BITS];
-  COMP inbound_pending_syms[(RELIABLE_TEXT_UW_LENGTH_BITS + LDPC_TOTAL_SIZE_BITS) /
+  COMP inbound_pending_syms[(RELIABLE_TEXT_UW_LENGTH_BITS +
+                             LDPC_TOTAL_SIZE_BITS) /
                             2];
   float inbound_pending_amps[(RELIABLE_TEXT_UW_LENGTH_BITS +
                               LDPC_TOTAL_SIZE_BITS) /
@@ -222,8 +223,7 @@ static int reliable_text_ldpc_decode(reliable_text_impl_t* obj, char* dest) {
   return result;
 }
 
-static void reliable_text_freedv_callback_rx_sym(void* state,
-                                                 COMP sym,
+static void reliable_text_freedv_callback_rx_sym(void* state, COMP sym,
                                                  float amp) {
   reliable_text_impl_t* obj = (reliable_text_impl_t*)state;
   assert(obj != NULL);

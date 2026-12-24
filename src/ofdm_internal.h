@@ -32,9 +32,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "codec2_ofdm.h"
 #include "comp.h"
 #include "comp_prim.h"
-#include "codec2_ofdm.h"
 #include "filter.h"
 
 #ifdef __cplusplus
@@ -265,8 +265,8 @@ void qam16_demod(COMP, int *);
 void ofdm_txframe(struct OFDM *, COMP *, COMP[]);
 void ofdm_assemble_qpsk_modem_packet(struct OFDM *, uint8_t[], uint8_t[],
                                      uint8_t[]);
-void ofdm_assemble_qpsk_modem_packet_symbols(struct OFDM *, COMP[],
-                                             COMP[], uint8_t[]);
+void ofdm_assemble_qpsk_modem_packet_symbols(struct OFDM *, COMP[], COMP[],
+                                             uint8_t[]);
 void ofdm_disassemble_qpsk_modem_packet(struct OFDM *, COMP rx_syms[],
                                         float rx_amps[], COMP[], float[],
                                         short[]);

@@ -647,7 +647,6 @@ void Somap(float bit_likelihood[],    /* number_bits, bps*number_symbols */
       /* initialize */
       num[k] = -1000000;
       den[k] = -1000000;
-
     }
 
     for (i = 0; i < M; i++) {
@@ -696,7 +695,6 @@ void symbols_to_llrs(float llr[], COMP rx_qpsk_symbols[], float rx_amps[],
         QPSK_BITS_PER_SYMBOL, nsyms);
   for (i = 0; i < nsyms * QPSK_BITS_PER_SYMBOL; i++) {
     llr[i] = -bit_likelihood[i];
-
   }
 
   FREE(symbol_likelihood);
@@ -788,7 +786,6 @@ void fsk_rx_filt_to_llrs(float llr[], float rx_filt[], float v_est,
   Somap(bit_likelihood, symbol_likelihood, M, bps, nsyms);
   for (i = 0; i < bps * nsyms; i++) {
     llr[i] = -bit_likelihood[i];
-
   }
 
   FREE(symbol_likelihood);

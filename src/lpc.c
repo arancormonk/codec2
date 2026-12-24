@@ -245,8 +245,8 @@ void find_aks(float Sn[], /* Nsam samples with order sample memory */
               int order,  /* order of the LPC analysis */
               float *E    /* residual energy */
 ) {
-  float Wn[LPC_MAX_N]; /* windowed frame of Nsam speech samples */
-  float R[LPC_MAX_ORDER + 1];  /* order+1 autocorrelation values of Sn[] */
+  float Wn[LPC_MAX_N];        /* windowed frame of Nsam speech samples */
+  float R[LPC_MAX_ORDER + 1]; /* order+1 autocorrelation values of Sn[] */
   int i;
 
   assert(Nsam < LPC_MAX_N);

@@ -322,7 +322,8 @@ void interp_Wo_v(float Wo_[], int L_[], int voicing_[], float Wo1, float Wo2,
 void resample_rate_L(C2CONST *c2const, MODEL *model, float rate_K_vec[],
                      float rate_K_sample_freqs_kHz[], int K) {
   assert(K <= NEWAMP1_K);
-  float rate_K_vec_term[NEWAMP1_K + 2], rate_K_sample_freqs_kHz_term[NEWAMP1_K + 2];
+  float rate_K_vec_term[NEWAMP1_K + 2],
+      rate_K_sample_freqs_kHz_term[NEWAMP1_K + 2];
   float AmdB[MAX_AMP + 1], rate_L_sample_freqs_kHz[MAX_AMP + 1];
   int m, k;
 
