@@ -23,7 +23,7 @@
 
 int main() {
   short buf_short[N];
-  complex float buf[N];
+  COMP buf[N];
   struct quisk_cfFilter *bpf;
   int i;
 
@@ -33,10 +33,13 @@ int main() {
   quisk_cfTune(bpf, CENTRE / FS);
 
   while (fread(buf_short, sizeof(short), N, stdin) == N) {
-    for (i = 0; i < N; i++) buf[i] = buf_short[i];
+    for (i = 0; i < N; i++) {
+      buf[i].real = buf_short[i];
+      buf[i].imag = 0.0f;
+    }
     quisk_ccfFilter(buf, buf, N, bpf);
     /* we only output the real part in this test */
-    for (i = 0; i < N; i++) buf_short[i] = creal(buf[i]);
+    for (i = 0; i < N; i++) buf_short[i] = buf[i].real;
     fwrite(buf_short, sizeof(short), N, stdout);
   }
 

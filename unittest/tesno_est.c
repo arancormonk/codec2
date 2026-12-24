@@ -20,8 +20,8 @@ int main(int argc, char *argv[]) {
   assert(fin != NULL);
   size_t nsym = atoi(argv[2]);
   assert(nsym >= 0);
-  complex float rx_sym[nsym];
-  size_t nread = fread(rx_sym, sizeof(complex float), nsym, fin);
+  COMP rx_sym[nsym];
+  size_t nread = fread(rx_sym, sizeof(COMP), nsym, fin);
   assert(nread == nsym);
   fclose(fin);
 
