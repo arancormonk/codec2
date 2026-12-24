@@ -343,9 +343,7 @@ int main(int argc, char *argv[]) {
   int Nsymsperframe = Nbitsperframe / ofdm_config->bps;
   int Nsymsperpacket = Nbitsperpacket / ofdm_config->bps;
   int Nmaxsamperframe = ofdm_get_max_samples_per_frame(ofdm);
-  int Npayloadbitsperframe = ofdm_bitsperframe;
   int Npayloadbitsperpacket = Nbitsperpacket - ofdm_nuwbits - ofdm_ntxtbits;
-  int Npayloadsymsperframe = Npayloadbitsperframe / ofdm_config->bps;
   int Npayloadsymsperpacket = Npayloadbitsperpacket / ofdm_config->bps;
 
   /* Set up LPDC codes */
@@ -418,7 +416,7 @@ int main(int argc, char *argv[]) {
   float payload_amps_log[NFRAMES][Npayloadsymsperpacket];
 
   for (i = 0; i < NFRAMES; i++) {
-    for (j = 0; j < Npayloadsymsperframe; j++) {
+    for (j = 0; j < Npayloadsymsperpacket; j++) {
       payload_syms_log[i][j].real = 0.0f;
       payload_syms_log[i][j].imag = 0.0f;
       payload_amps_log[i][j] = 0.0f;

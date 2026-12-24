@@ -82,7 +82,11 @@ static float clampf(float x) { return x < 1E-12 ? 1E-12 : x; }
 static void write_raw(char *prefix, char *name, char *suffix, float x[],
                       int n) {
   char fn[256];
-  snprintf(fn, sizeof(fn), "%s_%s%s.raw", prefix, name, suffix);
+  int len = snprintf(fn, sizeof(fn), "%s_%s%s.raw", prefix, name, suffix);
+  if (len < 0 || len >= (int)sizeof(fn)) {
+    fprintf(stderr, "File name too long: %s_%s%s.raw\n", prefix, name, suffix);
+    exit(1);
+  }
   for (char *p = fn + strlen(prefix); *p; p++)
     if (*p == ' ') *p = '_';
   FILE *f = fopen(fn, "wb");

@@ -1169,8 +1169,7 @@ endif(NOT APPLE)
 
      # sinusoidal synthesiser: contrived models give smooth sinusoids, no
      # amplitude ripple or phase jumps at frame boundaries
-     add_test(NAME test_synthesis
-             COMMAND sh -c "${CMAKE_CURRENT_BINARY_DIR}/unittest/tsynth")
+     add_test(NAME test_synthesis COMMAND tsynth)
 
      add_test(NAME test_codec2_mode_3200
              COMMAND sh -c "./c2enc 3200 ${CMAKE_CURRENT_SOURCE_DIR}/raw/hts1a.raw - | ./c2dec 3200 - - | sox -t .s16 -r 8000 - hts1a_3200.wav"

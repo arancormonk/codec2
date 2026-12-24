@@ -162,6 +162,8 @@ int main(int argc, char *argv[]) {
         i++;
         bitbufp += fsk->Nbits;
       }
+      /* Modulate only the complete frames that were read */
+      bitbufsize = i * fsk->Nbits;
     }
     /* Allocate modulation buffer */
     modbuf =

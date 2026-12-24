@@ -15,7 +15,7 @@
 #    $ octave-cli
 #    octave:24> pkg load signal
 #    octave:24> time_secs=60*20
-#    octave:26> ch_fading("~/codec2/build_linux/unittest/fast_fading_samples.float", 8000, 1.0, 8000*time_secs)
+#    octave:26> ch_fading("~/codec2/build_linux/unittest/fast_fading_samples.float", 8000, 1.0/sqrt(2), 8000*time_secs)
 #
 # 2. Run scripts:
 #
