@@ -164,8 +164,12 @@ struct freedv *freedv_open_advanced(int mode, struct freedv_advanced *adv) {
     freedv_ofdm_data_open(f, NULL);
   if (FDV_MODE_ACTIVE(FREEDV_MODE_DATAC14, mode))
     freedv_ofdm_data_open(f, NULL);
-  if (FDV_MODE_ACTIVE(FREEDV_MODE_DATA_CUSTOM, mode))
-    freedv_ofdm_data_open(f, adv);
+  if (FDV_MODE_ACTIVE(FREEDV_MODE_DATA_CUSTOM, mode)) {
+    if (!freedv_ofdm_data_open(f, adv)) {
+      FREE(f);
+      return NULL;
+    }
+  }
 
   varicode_decode_init(&f->varicode_dec_states, 1);
 

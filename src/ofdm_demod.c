@@ -354,7 +354,11 @@ int main(int argc, char *argv[]) {
 
   if (ldpc_en) {
     ldpc_codes_setup(&ldpc, ofdm->codename);
-    ldpc_mode_specific_setup(ofdm, &ldpc);
+    if (!ldpc_mode_specific_setup(ofdm, &ldpc)) {
+      fprintf(stderr, "Error: payload size does not fit LDPC code %s\n",
+              ofdm->codename);
+      exit(1);
+    }
     Ndatabitsperpacket = ldpc.data_bits_per_frame;
 
     if (verbose > 1) {

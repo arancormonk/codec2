@@ -68,9 +68,10 @@ void set_data_bits_per_frame(struct LDPC *ldpc, int new_data_bits_per_frame) {
       ldpc->data_bits_per_frame + ldpc->NumberParityBits;
 }
 
-/* 1' stuffing (code rate reduction) - tweak LDPC code setup for selected modes
- */
-void ldpc_mode_specific_setup(struct OFDM *ofdm, struct LDPC *ldpc) {
+/* 1' stuffing (code rate reduction) - tweak LDPC code setup for selected
+   modes.  Returns false if the protection scheme cannot carry the payload,
+   which a custom configuration can cause. */
+bool ldpc_mode_specific_setup(struct OFDM *ofdm, struct LDPC *ldpc) {
   /* mode specific set up */
   if (!strcmp(ofdm->mode, "2020")) set_data_bits_per_frame(ldpc, 312);
   if (!strcmp(ofdm->mode, "2020B")) {
@@ -83,10 +84,18 @@ void ldpc_mode_specific_setup(struct OFDM *ofdm, struct LDPC *ldpc) {
                             ofdm->ntxtbits - ldpc->NumberParityBits;
   set_data_bits_per_frame(ldpc, data_bits_per_frame);
 
-  /* unequal protection picks its bits from three 52 bit codec frames, so it
-     cannot work with a custom configuration that changes the payload size */
-  if (ldpc->protection_mode == LDPC_PROT_2020B)
-    assert(ldpc->data_bits_per_frame == 3 * 52);
+  switch (ldpc->protection_mode) {
+    case LDPC_PROT_EQUAL:
+      return data_bits_per_frame == ldpc->ldpc_data_bits_per_frame;
+    case LDPC_PROT_2020:
+      return data_bits_per_frame > 0 &&
+             data_bits_per_frame <= ldpc->ldpc_data_bits_per_frame;
+    case LDPC_PROT_2020B:
+      /* the protected bits come from three 52 bit codec frames */
+      return data_bits_per_frame == 3 * 52;
+    default:
+      return false;
+  }
 }
 
 /* LDPC encode frame - generate parity bits and a codeword, applying the
@@ -159,11 +168,11 @@ void qpsk_modulate_frame(COMP tx_symbols[], int codeword[], int n) {
   }
 }
 
-/* Number of bytes ldpc_decode_frame() writes to out_char[]. The decoder writes
-   the full codeword, which is longer than what is transmitted for shortened
-   codes. With unequal protection (2020B) the payload is the longer one. */
+/* Number of bytes ldpc_decode_frame() writes to out_char[]: the full codeword,
+   which is longer than what is transmitted for shortened codes, or only the
+   payload with unequal protection (2020B). */
 int ldpc_decode_frame_size(const struct LDPC *ldpc) {
-  if (ldpc->data_bits_per_frame > ldpc->ldpc_coded_bits_per_frame)
+  if (ldpc->protection_mode == LDPC_PROT_2020B)
     return ldpc->data_bits_per_frame;
   return ldpc->ldpc_coded_bits_per_frame;
 }

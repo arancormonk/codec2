@@ -190,7 +190,8 @@ void freedv_ofdm_voice_open(struct freedv *f, char *mode) {
 
 // open function for OFDM data modes, TODO consider moving to a new
 // (freedv_ofdm_data.c) file
-void freedv_ofdm_data_open(struct freedv *f, struct freedv_advanced *adv) {
+/* returns false if a custom configuration does not fit its LDPC code */
+bool freedv_ofdm_data_open(struct freedv *f, struct freedv_advanced *adv) {
   struct OFDM_CONFIG ofdm_config;
   char mode[32];
   if (f->mode == FREEDV_MODE_DATAC0) strcpy(mode, "datac0");
@@ -214,7 +215,11 @@ void freedv_ofdm_data_open(struct freedv *f, struct freedv_advanced *adv) {
   f->ldpc = (struct LDPC *)MALLOC(sizeof(struct LDPC));
   assert(f->ldpc != NULL);
   ldpc_codes_setup(f->ldpc, f->ofdm->codename);
-  ldpc_mode_specific_setup(f->ofdm, f->ldpc);
+  if (!ldpc_mode_specific_setup(f->ofdm, f->ldpc)) {
+    FREE(f->ldpc);
+    ofdm_destroy(f->ofdm);
+    return false;
+  }
 #ifdef __EMBEDDED__
   f->ldpc->max_iter = 10; /* limit LDPC decoder iterations to limit CPU load */
 #endif
@@ -255,6 +260,7 @@ void freedv_ofdm_data_open(struct freedv *f, struct freedv_advanced *adv) {
   assert(f->tx_payload_bits != NULL);
   f->rx_payload_bits = (unsigned char *)MALLOC(f->bits_per_modem_frame);
   assert(f->rx_payload_bits != NULL);
+  return true;
 }
 
 /* speech or raw data, complex OFDM modulation out */

@@ -28,6 +28,7 @@
 #ifndef __INTERLDPC__
 #define __INTERLDPC__
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #include "comp.h"
@@ -42,7 +43,7 @@
 
 void set_up_ldpc_constants(struct LDPC *ldpc, int code_length, int parity_bits);
 void set_data_bits_per_frame(struct LDPC *ldpc, int new_data_bits_per_frame);
-void ldpc_mode_specific_setup(struct OFDM *ofdm, struct LDPC *ldpc);
+bool ldpc_mode_specific_setup(struct OFDM *ofdm, struct LDPC *ldpc);
 void ldpc_encode_frame(struct LDPC *ldpc, int codeword[],
                        unsigned char tx_bits_char[]);
 void qpsk_modulate_frame(COMP tx_symbols[], int codeword[], int n);

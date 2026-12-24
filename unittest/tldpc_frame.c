@@ -5,7 +5,8 @@
   Checks that ldpc_decode_frame() writes exactly ldpc_decode_frame_size()
   bytes, and returns the transmitted data bits, for the LDPC code of every
   OFDM mode: full length codes, shortened codes (e.g. 2020, datac4), and
-  unequal protection with a payload longer than the codeword (2020B).
+  unequal protection with a payload longer than the codeword (2020B).  Also
+  checks that a custom configuration that does not fit its code is refused.
 
 \*---------------------------------------------------------------------------*/
 
@@ -28,6 +29,7 @@
 #include <string.h>
 
 #include "codec2_ofdm.h"
+#include "freedv_api.h"
 #include "interldpc.h"
 #include "ldpc_codes.h"
 #include "ofdm_internal.h"
@@ -41,7 +43,11 @@ static int run(char *mode) {
   struct OFDM *ofdm = ofdm_create(&config);
   struct LDPC ldpc;
   ldpc_codes_setup(&ldpc, ofdm->codename);
-  ldpc_mode_specific_setup(ofdm, &ldpc);
+  if (!ldpc_mode_specific_setup(ofdm, &ldpc)) {
+    printf("%-8s refused FAIL\n", mode);
+    ofdm_destroy(ofdm);
+    return 0;
+  }
 
   int ndata = ldpc.data_bits_per_frame, ncoded = ldpc.coded_bits_per_frame;
   int size = ldpc_decode_frame_size(&ldpc);
@@ -74,11 +80,31 @@ static int run(char *mode) {
   return pass;
 }
 
+/* opens a raw data mode with nc carriers in place of the number in mode */
+static int custom(char *mode, int nc, int expect_open) {
+  struct OFDM_CONFIG config;
+  ofdm_init_mode(mode, &config);
+  if (nc) config.nc = nc;
+  struct freedv_advanced adv;
+  memset(&adv, 0, sizeof(adv));
+  adv.config = &config;
+  struct freedv *f = freedv_open_advanced(FREEDV_MODE_DATA_CUSTOM, &adv);
+  int pass = (f != NULL) == expect_open;
+  printf("custom %-8s nc: %2d %s %s\n", mode, config.nc,
+         f ? "opened" : "refused", pass ? "PASS" : "FAIL");
+  if (f) freedv_close(f);
+  return pass;
+}
+
 int main(void) {
   char *modes[] = {"700D",   "700E",   "2020",   "2020B",   "datac0",
                    "datac1", "datac3", "datac4", "datac13", "datac14"};
   int pass = 1;
   for (size_t i = 0; i < sizeof(modes) / sizeof(modes[0]); i++)
     pass &= run(modes[i]);
+  pass &= custom("datac14", 0, 1);
+  pass &= custom("2020B", 0, 1);
+  pass &= custom("2020B", 23, 0);   /* protected bits beyond the payload */
+  pass &= custom("datac14", 12, 0); /* more payload than the code holds */
   return pass ? 0 : 1;
 }
