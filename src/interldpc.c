@@ -82,6 +82,11 @@ void ldpc_mode_specific_setup(struct OFDM *ofdm, struct LDPC *ldpc) {
   int data_bits_per_frame = ofdm->bitsperpacket - ofdm->nuwbits -
                             ofdm->ntxtbits - ldpc->NumberParityBits;
   set_data_bits_per_frame(ldpc, data_bits_per_frame);
+
+  /* unequal protection picks its bits from three 52 bit codec frames, so it
+     cannot work with a custom configuration that changes the payload size */
+  if (ldpc->protection_mode == LDPC_PROT_2020B)
+    assert(ldpc->data_bits_per_frame == 3 * 52);
 }
 
 /* LDPC encode frame - generate parity bits and a codeword, applying the
