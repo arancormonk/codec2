@@ -31,8 +31,14 @@ $(PLOT_FILES):
 	DISPLAY=""; printf "plamp('hts2a',f=37,epslatex=1)\nq\n" | octave-cli -qf -p $(CODEC2_SRC)/octave
 
 # quantiser table appendix, generated from the codebook files in the source
-codebook_%.tex: codebook_tables.sh $(wildcard $(CODEC2_SRC)/src/codebook/*.txt)
-	./codebook_tables.sh $(CODEC2_SRC)/src/codebook $* > $@
+CB := $(CODEC2_SRC)/src/codebook
+codebook_3200.tex: $(foreach i,1 2 3 4 5 6 7 8 9 10,$(CB)/dlsp$(i).txt)
+codebook_700c.tex: $(CB)/newamp1_energy_q.txt $(CB)/train_120_1.txt $(CB)/train_120_2.txt
+codebook_3200.tex codebook_700c.tex: codebook_%.tex: codebook_tables.sh
+	./codebook_tables.sh $(CB) $* > $@
+
+# do not keep the partial output of a failed command
+.DELETE_ON_ERROR:
 
 .PHONY: clean
 clean:

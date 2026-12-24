@@ -100,6 +100,9 @@ add_custom_command(
   OUTPUT  ${CMAKE_CURRENT_BINARY_DIR}/fast_fading_samples.float
   OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/faster_fading_samples.float
   COMMAND cd ${CMAKE_CURRENT_SOURCE_DIR} && ./fading_files.sh ${CMAKE_CURRENT_BINARY_DIR}
+  DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/fading_files.sh
+          ${CMAKE_CURRENT_SOURCE_DIR}/../octave/ch_fading.m
+          ${CMAKE_CURRENT_SOURCE_DIR}/../octave/doppler_spread.m
 )
 
 add_executable(freedv_700d_comptx freedv_700d_comptx.c)

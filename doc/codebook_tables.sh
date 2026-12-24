@@ -8,6 +8,9 @@
 #
 # usage: ./codebook_tables.sh path/to/src/codebook 3200|700c > codebook_mode.tex
 
+# a table that cannot be read fails the whole document
+set -e
+
 CB=$1
 MODE=$2
 
@@ -31,6 +34,7 @@ case $MODE in
     ;;
   700c)
     table "$CB/newamp1_energy_q.txt" "newamp1_energy_q.txt"
+    cat "$CB/train_120_1.txt" "$CB/train_120_2.txt" > /dev/null
     printf '\\embedfile[filespec=train\\string_120\\string_1.txt]{\\detokenize{%s/train_120_1.txt}}\\embedfile[filespec=train\\string_120\\string_2.txt]{\\detokenize{%s/train_120_2.txt}}%%\n' "$CB" "$CB"
     ;;
   *)
