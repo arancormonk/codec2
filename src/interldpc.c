@@ -185,7 +185,7 @@ void ldpc_decode_frame(struct LDPC *ldpc, int *parityCheckCount, int *iter,
   assert(llr_full_codeword != NULL);
   int unused_data_bits =
       ldpc->ldpc_data_bits_per_frame - ldpc->data_bits_per_frame;
-  uint8_t *out_char_ldpc = (uint8_t *)MALLOC(ldpc->coded_bits_per_frame);
+  uint8_t *out_char_ldpc = (uint8_t *)MALLOC(ldpc->ldpc_coded_bits_per_frame);
   assert(out_char_ldpc != NULL);
   int i, j;
   int codec_frame;

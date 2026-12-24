@@ -37,10 +37,8 @@
 #define GUARD 1024   /* larger than any mismatch between the frame sizes */
 #define UNWRITTEN 85 /* the decoder writes only 0 and 1 */
 
-static int run(char *mode) {
-  struct OFDM_CONFIG config;
-  ofdm_init_mode(mode, &config);
-  struct OFDM *ofdm = ofdm_create(&config);
+static int run_config(char *mode, struct OFDM_CONFIG *config) {
+  struct OFDM *ofdm = ofdm_create(config);
   struct LDPC ldpc;
   ldpc_codes_setup(&ldpc, ofdm->codename);
   if (!ldpc_mode_specific_setup(ofdm, &ldpc)) {
@@ -80,6 +78,23 @@ static int run(char *mode) {
   return pass;
 }
 
+static int run(char *mode) {
+  struct OFDM_CONFIG config;
+  ofdm_init_mode(mode, &config);
+  return run_config(mode, &config);
+}
+
+/* 2020B with a codeword longer than the transmitted packet */
+static int run_2020B_long_code(void) {
+  struct OFDM_CONFIG config;
+  ofdm_init_mode("2020B", &config);
+  config.nc = 35;
+  config.txtbits = 0;
+  config.codename = "HRAb_396_504";
+  return run_config("2020B504", &config);
+}
+
+#if FREEDV_MODE_DATA_CUSTOM_EN
 /* opens a raw data mode with nc carriers in place of the number in mode */
 static int custom(char *mode, int nc, int expect_open) {
   struct OFDM_CONFIG config;
@@ -95,6 +110,7 @@ static int custom(char *mode, int nc, int expect_open) {
   if (f) freedv_close(f);
   return pass;
 }
+#endif
 
 int main(void) {
   char *modes[] = {"700D",   "700E",   "2020",   "2020B",   "datac0",
@@ -102,9 +118,12 @@ int main(void) {
   int pass = 1;
   for (size_t i = 0; i < sizeof(modes) / sizeof(modes[0]); i++)
     pass &= run(modes[i]);
+  pass &= run_2020B_long_code();
+#if FREEDV_MODE_DATA_CUSTOM_EN
   pass &= custom("datac14", 0, 1);
   pass &= custom("2020B", 0, 1);
   pass &= custom("2020B", 23, 0);   /* protected bits beyond the payload */
   pass &= custom("datac14", 12, 0); /* more payload than the code holds */
+#endif
   return pass ? 0 : 1;
 }
